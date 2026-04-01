@@ -1,0 +1,61 @@
+---
+import type { SeasonInfo } from '../lib/tmdb-types';
+import { formatDuration } from '../lib/time-formatter';
+
+interface Props {
+  seasons: readonly SeasonInfo[];
+}
+
+const { seasons } = Astro.props;
+---
+
+<div class="space-y-3">
+  <h3 class="text-lg font-semibold text-text-primary">Season Breakdown</h3>
+
+  <div class="grid gap-2">
+    {seasons.map((season) => (
+      <details class="glass-card group">
+        <summary class="flex items-center justify-between px-4 py-3 cursor-pointer select-none hover:bg-bg-card-hover transition-colors rounded-xl">
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-medium text-text-primary">{season.name}</span>
+            <span class="text-xs text-text-muted">{season.episodeCount} episodes</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-sm text-text-secondary">{formatDuration(season.totalRuntimeMinutes)}</span>
+            <span class="text-xs text-text-muted">~{season.averageEpisodeMinutes}min/ep</span>
+            <svg
+              class="w-4 h-4 text-text-muted transition-transform group-open:rotate-180"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </div>
+        </summary>
+
+        <div class="px-4 pb-3 pt-1 border-t border-border">
+          <div class="grid gap-1 max-h-64 overflow-y-auto">
+            {season.episodes.map((ep) => (
+              <div class="flex items-center justify-between py-1.5 text-sm">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-text-muted tabular-nums w-6 text-right flex-shrink-0">
+                    {ep.episodeNumber}
+                  </span>
+                  <span class="text-text-secondary truncate">{ep.name}</span>
+                </div>
+                <div class="flex items-center gap-1 flex-shrink-0 ml-3">
+                  <span class="text-text-muted tabular-nums">{ep.runtimeMinutes}m</span>
+                  {ep.isFallbackRuntime && (
+                    <span class="text-xs text-text-muted opacity-50" title="Estimated runtime">~</span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </details>
+    ))}
+  </div>
+</div>

@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SearchBar from '../../components/SearchBar';
+import SeasonBreakdown from '../../components/SeasonBreakdown.astro';
+import BingeCalculator from '../../components/BingeCalculator';
+import { getAnimeDetails } from '../../lib/tmdb-client';
+import { validateAnimeId } from '../../lib/validation';
+import { formatDuration } from '../../lib/time-formatter';
+
+const validation = validateAnimeId(Astro.params.id);
+if (!validation.ok) {
+  return Astro.redirect('/404');
+}
+
+let anime;
+try {
+  anime = await getAnimeDetails(validation.value);
+} catch (err) {
+  console.error('Failed to fetch anime:', err);
+  return Astro.redirect('/404');
+}
+
+const pageTitle = `${anime.name} — How Long to Binge? | AnimeGuide`;
+const pageDescription = `${anime.name} has ${anime.totalEpisodes} episodes across ${anime.totalSeasons} seasons. Total watch time: ${formatDuration(anime.totalRuntimeMinutes)}. Plan your binge.`;
+---
+
+<BaseLayout title={pageTitle} description={pageDescription} ogImage={anime.posterUrl ?? undefined}>
+  <!-- Hero with backdrop -->
+  <div class="relative">
+    {anime.backdropUrl && (
+      <div class="absolute inset-0 h-80 overflow-hidden">
+        <img
+          src={anime.backdropUrl}
+          alt=""
+          class="w-full h-full object-cover opacity-20"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-bg-primary/60 to-bg-primary" />
+      </div>
+    )}
+
+    <div class="section-container relative pt-8 pb-8">
+      <!-- Back nav + search -->
+      <div class="flex items-center justify-between gap-4 mb-8">
+        <a href="/" class="flex items-center gap-2 text-sm text-text-muted hover:text-text-secondary transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M15 19l-7-7 7-7" />
+          </svg>
+          Back
+        </a>
+        <div class="hidden sm:block w-64">
+          <SearchBar client:load />
+        </div>
+      </div>
+
+      <!-- Anime info -->
+      <div class="flex flex-col sm:flex-row gap-6 sm:gap-8">
+        {anime.posterUrl ? (
+          <img
+            src={anime.posterUrl}
+            alt={anime.name}
+            class="w-40 sm:w-48 rounded-xl shadow-2xl flex-shrink-0 self-start"
+          />
+        ) : (
+          <div class="w-40 sm:w-48 aspect-[2/3] rounded-xl bg-bg-tertiary flex items-center justify-center text-text-muted flex-shrink-0">
+            No Poster
+          </div>
+        )}
+
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start gap-3 mb-2">
+            <h1 class="text-2xl sm:text-3xl font-bold text-text-primary">{anime.name}</h1>
+            {anime.year && (
+              <span class="text-text-muted text-sm mt-2 flex-shrink-0">{anime.year}</span>
+            )}
+          </div>
+
+          {anime.originalName !== anime.name && (
+            <p class="text-text-muted text-sm mb-3">{anime.originalName}</p>
+          )}
+
+          {anime.genres.length > 0 && (
+            <div class="flex flex-wrap gap-2 mb-4">
+              {anime.genres.map((genre) => (
+                <span class="px-2.5 py-1 text-xs font-medium rounded-full bg-bg-tertiary text-text-secondary border border-border">
+                  {genre}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <p class="text-text-secondary text-sm leading-relaxed mb-6 max-w-2xl">
+            {anime.overview}
+          </p>
+
+          <!-- Stats row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="glass-card px-4 py-3">
+              <p class="text-xs text-text-muted">Episodes</p>
+              <p class="text-xl font-bold text-text-primary tabular-nums">{anime.totalEpisodes}</p>
+            </div>
+            <div class="glass-card px-4 py-3">
+              <p class="text-xs text-text-muted">Seasons</p>
+              <p class="text-xl font-bold text-text-primary tabular-nums">{anime.totalSeasons}</p>
+            </div>
+            <div class="glass-card px-4 py-3">
+              <p class="text-xs text-text-muted">Total Runtime</p>
+              <p class="text-xl font-bold text-text-primary">{formatDuration(anime.totalRuntimeMinutes)}</p>
+            </div>
+            <div class="glass-card px-4 py-3">
+              <p class="text-xs text-text-muted">Avg Episode</p>
+              <p class="text-xl font-bold text-text-primary">{anime.averageEpisodeMinutes}m</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Binge Calculator -->
+  <section class="section-container py-12">
+    <h2 class="text-2xl font-bold text-text-primary mb-6">Binge Calculator</h2>
+    <BingeCalculator
+      client:load
+      totalRuntimeMinutes={anime.totalRuntimeMinutes}
+      totalEpisodes={anime.totalEpisodes}
+      averageEpisodeMinutes={anime.averageEpisodeMinutes}
+      animeName={anime.name}
+    />
+  </section>
+
+  <!-- Season Breakdown -->
+  <section class="section-container py-12">
+    <SeasonBreakdown seasons={anime.seasons} />
+  </section>
+</BaseLayout>

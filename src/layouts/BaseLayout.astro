@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const {
+  title = 'AnimeGuide — How Long Will Your Binge Take?',
+  description = 'Search any anime and find out exactly how long it takes to binge-watch. Plan your viewing schedule with different pace levels.',
+  ogImage = '/og-image.png',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:type" content="website" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="border-t border-border py-8 mt-16">
+      <div class="section-container">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-text-muted text-sm">
+          <div class="flex items-center gap-2">
+            <span>Powered by</span>
+            <a
+              href="https://www.themoviedb.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-text-secondary hover:text-accent transition-colors"
+            >
+              TMDB
+            </a>
+            <span class="text-border">|</span>
+            <span>Built by <span class="text-text-secondary">Malthe Hensberg</span></span>
+          </div>
+          <p class="text-xs text-text-muted max-w-md text-center sm:text-right">
+            This product uses the TMDB API but is not endorsed or certified by TMDB.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

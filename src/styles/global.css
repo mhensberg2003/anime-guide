@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg-primary: #0f1219;
+  --color-bg-secondary: #161b26;
+  --color-bg-tertiary: #1e2433;
+  --color-bg-card: #1a2030;
+  --color-bg-card-hover: #212840;
+
+  --color-text-primary: #f0f2f5;
+  --color-text-secondary: #a0a8b8;
+  --color-text-muted: #6b7280;
+
+  --color-accent: #4f8ff7;
+  --color-accent-hover: #3a7be6;
+  --color-accent-soft: #4f8ff71a;
+
+  --color-border: #2a3145;
+  --color-border-light: #3a4560;
+
+  --color-pace-casual: #22c55e;
+  --color-pace-moderate: #3b82f6;
+  --color-pace-dedicated: #a855f7;
+  --color-pace-hardcore: #f97316;
+  --color-pace-marathon: #ef4444;
+
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--color-accent);
+    color: white;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+  }
+}
+
+@layer components {
+  .glass-card {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+  }
+
+  .glass-card-hover {
+    background: var(--color-bg-card);
+    border: 1px solid var(--color-border);
+    border-radius: 0.75rem;
+    transition: background-color 0.2s, border-color 0.2s;
+
+    &:hover {
+      background: var(--color-bg-card-hover);
+      border-color: var(--color-border-light);
+    }
+  }
+
+  .section-container {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+}
